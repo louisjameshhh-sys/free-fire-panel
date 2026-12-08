@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Fire MOD Panel</title>
+<style>
+  :root { --orange:#FF6B00; --dark:#0D0D0D; --card:#1A1A1A; --text:#FFFFFF; --muted:#AAAAAA; }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+  body { background:var(--dark); color:var(--text); min-height:100vh; padding:16px; }
+  .header { text-align:center; padding:20px 0; }
+  .header h1 { font-size:28px; color:var(--orange); text-transform:uppercase; letter-spacing:2px; }
+  .header p { color:var(--muted); font-size:13px; margin-top:4px; }
+  .section-title { font-size:12px; text-transform:uppercase; letter-spacing:1.5px; color:var(--orange); margin:20px 0 10px; border-bottom:1px solid #2A2A2A; padding-bottom:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .card { background:var(--card); border-radius:12px; padding:14px; border:1px solid #2A2A2A; }
+  .card .label { font-size:13px; font-weight:600; margin-bottom:4px; }
+  .card .desc { font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.4; }
+  .toggle { position:relative; width:46px; height:24px; }
+  .toggle input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; cursor:pointer; inset:0; background:#333; border-radius:24px; transition:.3s; }
+  .slider:before { content:""; position:absolute; height:18px; width:18px; left:3px; top:3px; background:#888; border-radius:50%; transition:.3s; }
+  .toggle input:checked + .slider { background:var(--orange); }
+  .toggle input:checked + .slider:before { transform:translateX(22px); background:#fff; }
+  .slider-row { display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .slider-row input[type=range] { flex:1; accent-color:var(--orange); }
+  .slider-row .val { font-size:11px; color:var(--orange); min-width:34px; text-align:right; }
+  .color-row { display:flex; gap:8px; margin-top:8px; }
+  .color-dot { width:26px; height:26px; border-radius:50%; cursor:pointer; border:2px solid transparent; }
+  .color-dot.active { border-color:#fff; }
+  .footer { text-align:center; color:var(--muted); font-size:11px; margin-top:30px; padding-bottom:20px; }
+  .status-bar { position:fixed; bottom:0; left:0; right:0; background:var(--card); border-top:1px solid #2A2A2A; padding:10px 16px; font-size:12px; color:var(--muted); text-align:center; }
+  .status-bar span { color:var(--orange); }
+  body { padding-bottom:60px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🔥 Free Fire MOD Panel</h1>
+  <p>Panel de configuración — v1.0</p>
+</div>
+
+<div class="section-title">🎯 Aim</div>
+<div class="grid">
+  <div class="card"><div class="label">Aimbot</div><div class="desc">Apuntado automático al enemigo más cercano</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Aim FOV</div><div class="desc">Radio del área de apuntado</div><div class="slider-row"><input type="range" min="0" max="360" value="90" oninput="this.nextElementSibling.textContent=this.value+'°'; updateStatus()"><span class="val">90°</span></div></div>
+  <div class="card"><div class="label">Auto Headshot</div><div class="desc">Apunta directamente a la cabeza</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Smooth Aim</div><div class="desc">Movimiento suave del apuntado</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+</div>
+
+<div class="section-title">👁 Visión</div>
+<div class="grid">
+  <div class="card"><div class="label">ESP</div><div class="desc">Caja alrededor de los enemigos</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">ESP Nombre</div><div class="desc">Muestra el nombre del enemigo</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">ESP Distancia</div><div class="desc">Distancia en metros del enemigo</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Wallhack</div><div class="desc">Enemigos visibles a través de paredes</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">ESP Color</div><div class="desc">Color de las cajas ESP</div><div class="color-row"><div class="color-dot active" style="background:#FF6B00" onclick="setColor(this)"></div><div class="color-dot" style="background:#00CFFC" onclick="setColor(this)"></div><div class="color-dot" style="background:#FF0057" onclick="setColor(this)"></div><div class="color-dot" style="background:#00FF88" onclick="setColor(this)"></div><div class="color-dot" style="background:#FFD700" onclick="setColor(this)"></div></div></div>
+  <div class="card"><div class="label">ESP Opacidad</div><div class="desc">Transparencia de las cajas</div><div class="slider-row"><input type="range" min="10" max="100" value="70" oninput="this.nextElementSibling.textContent=this.value+'%'; updateStatus()"><span class="val">70%</span></div></div>
+</div>
+
+<div class="section-title">🔫 Armas</div>
+<div class="grid">
+  <div class="card"><div class="label">No Recarga</div><div class="desc">Sin tiempo de recarga</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Sin Retroceso</div><div class="desc">Sin kick al disparar</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Daño x2</div><div class="desc">Doble de daño por bala</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Munición Infinita</div><div class="desc">No gastas balas</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Disparo Rápido</div><div class="desc">Cadencia de disparo aumentada</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Precision 100%</div><div class="desc">Todas las balas hitscan</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+</div>
+
+<div class="section-title">🏃 Movimiento</div>
+<div class="grid">
+  <div class="card"><div class="label">Velocidad x2</div><div class="desc">Corre el doble de rápido</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Salto Alto</div><div class="desc">Salta más alto de lo normal</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Sin Caída</div><div class="desc">Sin daño por caída</div><label class="toggle"><input type="checkbox" checked onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">God Mode</div><div class="desc">Invencibilidad temporal</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+</div>
+
+<div class="section-title">🎨 Visual</div>
+<div class="grid">
+  <div class="card"><div class="label">No Smoke</div><div class="desc">Atraviesa el humo</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">No Grass</div><div class="desc">Elimina el pasto para ver mejor</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">Skin Desbloq.</div><div class="desc">Desbloquea todas las skins</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+  <div class="card"><div class="label">No Flash</div><div class="desc">Inmune a flashbangs</div><label class="toggle"><input type="checkbox" onchange="updateStatus()"><span class="slider"></span></label></div>
+</div>
+
+<div class="footer">Free Fire MOD Panel — Configuración local del dispositivo</div>
+<div class="status-bar" id="statusBar">Opciones activas: <span id="countCount">0</span></div>
+
+<script>
+function updateStatus() {
+  const checked = document.querySelectorAll('input[type=checkbox]:checked').length;
+  document.getElementById('countCount').textContent = checked;
+}
+function setColor(el) {
+  el.parentElement.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+}
+updateStatus();
+</script>
+</body>
+</html>
